@@ -330,6 +330,18 @@ html, body {
   object-fit: contain;
   display: none;
   pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) scale(.975);
+  transition: opacity .3s ease, transform .3s ease;
+}
+
+.featured-card.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-card { transition: none; }
 }
 
 /* GAME WIN ICONS */
@@ -1016,47 +1028,66 @@ onValue(ref(db, "p2Ink"), snapshot => {
 ========================= */
 
 const featuredCard = $("featuredCard");
+let featuredCardUrl = "";
+let featuredChange = 0;
+let featuredSwapTimer = null;
 
 function showFeaturedCard(data) {
   let cardUrl = "";
 
-  if (
-    data &&
-    typeof data === "object" &&
-    data.mode === "card" &&
-    typeof data.cardUrl === "string"
-  ) {
+  if (data && typeof data === "object" &&
+      data.mode === "card" && typeof data.cardUrl === "string") {
     try {
       const url = new URL(data.cardUrl);
-
-      if (
-        url.protocol === "https:" &&
-        url.hostname === "cards.lorcast.io" &&
-        url.pathname.startsWith("/card/")
-      ) {
+      if (url.protocol === "https:" && url.hostname === "cards.lorcast.io" &&
+          url.pathname.startsWith("/card/")) {
         cardUrl = url.href;
       }
     } catch (_) {}
   }
 
+  // Ignore repeated Firebase updates for the selected card.
+  if (cardUrl === featuredCardUrl && featuredChange !== 0) return;
+  const change = ++featuredChange;
+  clearTimeout(featuredSwapTimer);
+
   if (!cardUrl) {
-    featuredCard.style.display = "none";
-    featuredCard.removeAttribute("src");
+    featuredCardUrl = "";
+    featuredCard.classList.remove("is-visible");
+    featuredSwapTimer = setTimeout(() => {
+      if (change !== featuredChange) return;
+      featuredCard.style.display = "none";
+      featuredCard.removeAttribute("src");
+    }, 310);
     return;
   }
 
-  featuredCard.onload = () => {
-    featuredCard.style.display = "block";
-  };
+  // Preload the real card art before animating the swap.
+  const nextCard = new Image();
+  nextCard.onload = () => {
+    if (change !== featuredChange) return;
+    const currentVisible = featuredCard.style.display === "block" &&
+      featuredCard.classList.contains("is-visible");
+    featuredCard.classList.remove("is-visible");
 
-  featuredCard.onerror = () => {
-    featuredCard.style.display = "none";
+    const reveal = () => {
+      if (change !== featuredChange) return;
+      featuredCard.src = cardUrl;
+      featuredCard.style.display = "block";
+      featuredCardUrl = cardUrl;
+      void featuredCard.offsetWidth;
+      requestAnimationFrame(() => {
+        if (change === featuredChange) featuredCard.classList.add("is-visible");
+      });
+    };
+    if (currentVisible) featuredSwapTimer = setTimeout(reveal, 210);
+    else reveal();
   };
-
-  if (featuredCard.getAttribute("src") !== cardUrl) {
-    featuredCard.style.display = "none";
-    featuredCard.src = cardUrl;
-  }
+  nextCard.onerror = () => {
+    if (change === featuredChange)
+      console.warn("Featured card image could not be loaded.");
+  };
+  nextCard.src = cardUrl;
 }
 
 onValue(ref(db, "featuredDisplay"), snapshot => {  showFeaturedCard(snapshot.val());
