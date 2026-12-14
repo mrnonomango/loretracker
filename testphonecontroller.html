@@ -182,6 +182,15 @@ input:focus {
   outline-offset: 2px;
 }
 
+/* One event-wide switch; affects only player tablet ink visibility. */
+.tabletInkVisibility{margin:10px 0 15px;padding:12px;border:1px solid #a88743;border-radius:10px;background:#111f32}
+.tabletInkVisibilityLabel{font-weight:800;color:#f0c85b;font-size:14px;margin-bottom:8px}
+.tabletInkVisibilityBtn{width:100%;min-height:47px;border-radius:9px;border:2px solid #c39a3e;font-size:15px;font-weight:900;color:white;background:#3c4655;cursor:pointer}
+.tabletInkVisibilityBtn.showing{background:#245c44;border-color:#70b99a}
+.tabletInkVisibilityBtn.hiding{background:#633b32;border-color:#dc936e}
+.tabletInkVisibilityBtn:disabled{opacity:.65;cursor:wait}
+.tabletInkVisibilityNote{color:#b9c9d6;font-size:11px;line-height:1.4;margin-top:8px}
+
 /* INK POPUP */
 
 .inkModal {
@@ -802,6 +811,13 @@ input:focus {
   </div>
 </div>
 
+<!-- Staff-only event setting: toggle both players' tablet ink controls together. -->
+<div class="tabletInkVisibility">
+  <div class="tabletInkVisibilityLabel">Player Tablet Ink Visibility</div>
+  <button type="button" id="tabletInkVisibilityBtn" class="tabletInkVisibilityBtn" aria-pressed="false" disabled>Loading ink visibility...</button>
+  <div class="tabletInkVisibilityNote">One switch for both players. Your staff controller and OBS ink combinations stay unchanged.</div>
+</div>
+
 <!-- MATCH CONTROLS -->
 
 <div class="section">
@@ -1002,6 +1018,47 @@ function setStatus(message,error=false) {
   $("status").textContent = message;
   $("status").classList.toggle("error",error);
 }
+
+/* Staff-only event rule: both player tablets share the same ink visibility setting. */
+const tabletInkVisibilityRef=ref(db,"playerTabletShowInks");
+const tabletInkVisibilityBtn=$("tabletInkVisibilityBtn");
+let tabletInksVisible=true;
+let tabletInkVisibilityLoaded=false;
+let tabletInkVisibilitySaving=false;
+function renderTabletInkVisibility(){
+ tabletInkVisibilityBtn.classList.toggle("showing",tabletInksVisible);
+ tabletInkVisibilityBtn.classList.toggle("hiding",!tabletInksVisible);
+ tabletInkVisibilityBtn.textContent=tabletInkVisibilityLoaded
+  ? (tabletInksVisible?"ON — Inks Visible on Tablets":"OFF — Inks Hidden on Tablets")
+  : "Loading ink visibility...";
+ tabletInkVisibilityBtn.setAttribute("aria-pressed",String(tabletInksVisible));
+ tabletInkVisibilityBtn.disabled=!tabletInkVisibilityLoaded||tabletInkVisibilitySaving;
+}
+onValue(tabletInkVisibilityRef,snapshot=>{
+ tabletInksVisible=snapshot.val()!==false; // Retain current behavior until staff switches it off.
+ tabletInkVisibilityLoaded=true;
+ renderTabletInkVisibility();
+},error=>{
+ console.error("Unable to read tablet ink visibility:",error);
+ tabletInkVisibilityLoaded=false;
+ renderTabletInkVisibility();
+ setStatus("Could not load player tablet ink visibility",true);
+});
+tabletInkVisibilityBtn.addEventListener("click",async()=>{
+ if(!tabletInkVisibilityLoaded||tabletInkVisibilitySaving)return;
+ tabletInkVisibilitySaving=true;
+ renderTabletInkVisibility();
+ try{
+  await set(tabletInkVisibilityRef,!tabletInksVisible);
+ }catch(error){
+  console.error("Unable to change tablet ink visibility:",error);
+  setStatus("Could not update tablet ink visibility",true);
+ }finally{
+  tabletInkVisibilitySaving=false;
+  renderTabletInkVisibility();
+ }
+});
+renderTabletInkVisibility();
 
 /* INK COMBINATIONS */
 
