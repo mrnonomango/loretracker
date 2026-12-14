@@ -538,6 +538,16 @@ input:focus {
   opacity: .55;
 }
 
+/* Five most recently displayed cards, stored on this controller's browser. */
+.recentCards{display:none;margin:12px 0 15px}
+.recentCards.has-cards{display:block}
+.recentCardsTitle{font-size:13px;font-weight:900;color:#f0c85b;margin-bottom:8px}
+.recentCardsGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.recentCardsGrid .cardChoice{padding:4px;min-height:0}
+.recentCardsGrid .cardChoice img{height:clamp(76px,23vw,116px)}
+.recentCardsGrid .cardChoice span{font-size:10px;-webkit-line-clamp:2;line-clamp:2}
+@media(max-width:370px){.recentCardsGrid{gap:4px}}
+
 /* COMPACT CARD GALLERY */
 
 .cardResults {
@@ -920,6 +930,11 @@ input:focus {
     >Lorcana Card</button>
   </div>
 
+  <div id="recentCards" class="recentCards" aria-label="Recently used featured cards">
+    <div class="recentCardsTitle">Recently Used Cards</div>
+    <div id="recentCardsGrid" class="recentCardsGrid"></div>
+  </div>
+
   <div id="cardSearchArea" class="cardSearchArea">
     <input
       id="cardSearchInput"
@@ -1268,6 +1283,24 @@ const cardSearchArea = $("cardSearchArea");
 const cardSearchInput = $("cardSearchInput");
 const cardSearchResults = $("cardSearchResults");
 const cardSearchStatus = $("cardSearchStatus");
+const recentCardsSection = $("recentCards");
+const recentCardsGrid = $("recentCardsGrid");
+const recentStorageKey = "lorcana-cookout-featured-recent-v1";
+const recentCardLabels = new Map();
+let recentCards = [];
+try {
+  const stored = JSON.parse(localStorage.getItem(recentStorageKey) || "[]");
+  if(Array.isArray(stored)) {
+    recentCards = stored.filter(item =>
+      item && validCardUrl(item.url)
+    ).slice(0,5).map(item => ({
+      url:item.url,
+      label:typeof item.label === "string" ? item.label.slice(0,100) : "Lorcana Card"
+    }));
+  }
+} catch(error) {
+  console.warn("Recent card history could not be read:",error);
+}
 
 let featuredCardUrl = "";
 let featuredMode = "empty";
@@ -1313,7 +1346,47 @@ function updateArtworkMode(mode) {
   );
 }
 
+function renderRecentCards() {
+  recentCardsGrid.replaceChildren();
+  recentCardsSection.classList.toggle("has-cards",recentCards.length > 0);
+  for(const item of recentCards) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "cardChoice";
+    button.dataset.url = item.url;
+    button.setAttribute("aria-pressed",String(featuredMode === "card" && featuredCardUrl === item.url));
+    if(featuredMode === "card" && featuredCardUrl === item.url) button.classList.add("active");
+    button.title = item.label;
+    button.setAttribute("aria-label","Display "+item.label);
+    const image = document.createElement("img");
+    image.src = item.url;
+    image.alt = item.label;
+    image.loading = "lazy";
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    button.append(image,label);
+    button.addEventListener("click",() => saveFeaturedCard(item.url));
+    recentCardsGrid.appendChild(button);
+  }
+}
+function rememberRecentCard(url,label) {
+  if(!validCardUrl(url)) return;
+  const previous = recentCards.find(item => item.url === url);
+  const resolvedLabel = label || previous?.label || "Lorcana Card";
+  recentCards = [{url,label:resolvedLabel.slice(0,100)},
+    ...recentCards.filter(item => item.url !== url)].slice(0,5);
+  try { localStorage.setItem(recentStorageKey,JSON.stringify(recentCards)); }
+  catch(error) { console.warn("Could not save recent cards locally:",error); }
+  renderRecentCards();
+}
+renderRecentCards();
+
 function updateSelectedCard() {
+  recentCardsGrid.querySelectorAll(".cardChoice").forEach(button => {
+    const active = featuredMode === "card" && button.dataset.url === featuredCardUrl;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
   cardSearchResults.querySelectorAll(".cardChoice")
     .forEach(button => {
       const active =
@@ -1335,6 +1408,7 @@ onValue(featuredRef,snapshot => {
   ) {
     featuredCardUrl = value.cardUrl;
     updateArtworkMode("card");
+    rememberRecentCard(featuredCardUrl,recentCardLabels.get(featuredCardUrl));
   } else {
     featuredCardUrl = "";
     updateArtworkMode("empty");
@@ -1366,6 +1440,7 @@ async function saveFeaturedCard(url) {
     );
 
     if(url) {
+      rememberRecentCard(url,recentCardLabels.get(url));
       setCardSearchStatus(
         "Card selected — displaying on the overlay."
       );
@@ -1474,6 +1549,7 @@ async function searchCards() {
         card.version,
         card.set?.name
       ].filter(Boolean).join(" — ");
+      recentCardLabels.set(imageUrl,button.title || "Lorcana Card");
 
       const image = document.createElement("img");
 
