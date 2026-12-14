@@ -285,6 +285,7 @@ html, body {
 /* INK COMBINATIONS */
 
 .ink-slot {
+  position: relative;
   width: 108px;
   height: 108px;
 
@@ -298,6 +299,15 @@ html, body {
   height: 108px;
   object-fit: contain;
   display: none;
+}
+
+.ink-transition-old {
+  position: absolute;
+  inset: 0;
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .ink-placeholder {
@@ -968,39 +978,75 @@ const validImages = new Set([
   "ruby steel.png"
 ]);
 
+const inkChangeId = {p1: 0, p2: 0};
+const lastInkFilename = {p1: undefined, p2: undefined};
+const motionReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const inkMotionMs = 400;
+
 function showInk(player, filename) {
-  selectedVictoryInks[player] = filename==="none" ? "" : String(filename || "");
+  selectedVictoryInks[player] = filename === "none" ? "" : String(filename || "");
+  if (lastInkFilename[player] === filename) return;
+  const firstUpdate = lastInkFilename[player] === undefined;
+  lastInkFilename[player] = filename;
+  const change = ++inkChangeId[player];
   const image = $(player + "InkImage");
   const placeholder = $(player + "InkPlaceholder");
+  const slot = image.parentElement;
 
-  if (!validImages.has(filename)) {
-    image.removeAttribute("src");
-    image.style.display = "none";
-
-    if (filename === "none") {
-      placeholder.style.display = "none";
-      return;
-    }
-
-    placeholder.textContent = "Select inks";
-    placeholder.style.display = "flex";
-    return;
+  // Remove any leftover transition and preserve the currently visible image.
+  const previous = slot.querySelector(".ink-transition-old");
+  if (previous) previous.remove();
+  const oldImage = !firstUpdate && !motionReduced.matches &&
+    image.style.display === "block" && image.complete && image.naturalWidth
+      ? image.cloneNode(false) : null;
+  if (oldImage) {
+    oldImage.removeAttribute("id");
+    oldImage.className = "ink-transition-old";
+    slot.appendChild(oldImage);
   }
 
-  image.onload = () => {
-    image.style.display = "block";
-    placeholder.style.display = "none";
-  };
+  function finish(showImage, message) {
+    if (change !== inkChangeId[player]) return;
+    image.getAnimations().forEach(animation => animation.cancel());
+    if (!showImage) {
+      image.style.display = "none";
+      image.removeAttribute("src");
+      placeholder.style.display = message ? "flex" : "none";
+      if (message) placeholder.textContent = message;
+    } else {
+      image.style.display = "block";
+      placeholder.style.display = "none";
+    }
+    if (oldImage) {
+      const fading = oldImage.animate(
+        [{opacity: 1}, {opacity: 0}],
+        {duration: inkMotionMs, easing: "ease-in-out"}
+      );
+      fading.onfinish = () => oldImage.remove();
+      fading.oncancel = () => oldImage.remove();
+    }
+    if (showImage && !firstUpdate && !motionReduced.matches) {
+      image.animate(
+        [{opacity: oldImage ? 0.55 : 0, transform: "scale(0.975)"},
+         {opacity: 1, transform: "scale(1)"}],
+        {duration: inkMotionMs, easing: "ease-out"}
+      );
+    }
+  }
 
-  image.onerror = () => {
-    image.style.display = "none";
-    placeholder.textContent = "Image not found";
-    placeholder.style.display = "flex";
+  if (!validImages.has(filename)) {
+    finish(false, filename === "none" ? "" : "Select inks");
+    return;
+  }
+  const src = "./Ink%20combinations/" + encodeURIComponent(filename);
+  const loaded = new Image();
+  loaded.onload = () => {
+    if (change !== inkChangeId[player]) return;
+    image.src = src;
+    finish(true, "");
   };
-
-  image.src =
-    "./Ink%20combinations/" +
-    encodeURIComponent(filename);
+  loaded.onerror = () => finish(false, "Image not found");
+  loaded.src = src;
 }
 
 onValue(ref(db, "p1Ink"), snapshot => {
@@ -1137,32 +1183,36 @@ onValue(ref(db, "p2Games"), snapshot => {
 });
 
 /* PLAYER NAMES + RECORDS */
+/* Animate genuine changes only; first Firebase sync stays instantaneous. */
+const displayedText = new Map();
+function updatePlayerText(id, value) {
+  const element = $(id);
+  if (displayedText.get(id) === value) return;
+  const firstUpdate = !displayedText.has(id);
+  displayedText.set(id, value);
+  element.getAnimations().forEach(animation => animation.cancel());
+  element.textContent = value;
+  if (!firstUpdate && !motionReduced.matches) {
+    element.animate(
+      [{opacity: 0.25, transform: "translateY(5px)"},
+       {opacity: 1, transform: "translateY(0)"}],
+      {duration: 290, easing: "ease-out"}
+    );
+  }
+}
 
 for (const player of ["p1", "p2"]) {
-  onValue(
-    ref(db, player + "Name"),
-    snapshot => {
-      const name =
-        String(snapshot.val() ?? "").trim();
+  onValue(ref(db, player + "Name"), snapshot => {
+    const name = String(snapshot.val() ?? "").trim();
+    updatePlayerText(player + "Name",
+      name || (player === "p1" ? "Player 1" : "Player 2"));
+  });
 
-      $(player + "Name").textContent =
-        name ||
-        (player === "p1" ? "Player 1" : "Player 2");
-    }
-  );
-
-  onValue(
-    ref(db, player + "Record"),
-    snapshot => {
-      const record =
-        String(snapshot.val() ?? "").trim();
-
-      $(player + "Record").textContent =
-        /^\d{1,3}-\d{1,3}-\d{1,3}$/.test(record)
-          ? record
-          : "0-0-0";
-    }
-  );
+  onValue(ref(db, player + "Record"), snapshot => {
+    const record = String(snapshot.val() ?? "").trim();
+    updatePlayerText(player + "Record",
+      /^\\d{1,3}-\\d{1,3}-\\d{1,3}$/.test(record) ? record : "0-0-0");
+  });
 }
 
 /* ROUND + TIMER */
