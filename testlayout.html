@@ -598,6 +598,20 @@ html, body {
 /* Horizontal lore race — side-panel appearance and contents remain unchanged.
    Player 1: 0 (left) -> 20 (center); Player 2: 0 (right) -> 20 (center). */
 .side.right { justify-content: flex-end; }
+/* Single uninterrupted backdrop from the left panel to the right panel. */
+.overlay::before {
+  content: "";
+  position: absolute;
+  left: 240px;
+  top: 0;
+  width: 1440px;
+  height: 84px;
+  background: linear-gradient(180deg,
+    #0b1e32 0%, #164064 24%, #214d78 50%, #123150 76%, #0b1e32 100%);
+  box-shadow: inset 0 0 16px rgba(55,145,210,.19),
+              inset 0 -2px 0 rgba(255,218,114,.75);
+  pointer-events: none;
+}
 .side .track {
   position: absolute;
   top: 0;
@@ -605,10 +619,8 @@ html, body {
   height: 84px;
   border: none;
   flex-shrink: 0;
-  background: linear-gradient(180deg,
-    #0b1e32 0%, #164064 24%, #214d78 50%, #123150 76%, #0b1e32 100%);
-  box-shadow: inset 0 0 16px rgba(55,145,210,.19),
-              inset 0 -2px 0 rgba(255,218,114,.75);
+  background: transparent;
+  box-shadow: none;
 }
 .side.left .track {
   left: 240px;
@@ -637,8 +649,8 @@ html, body {
   width: 70px;
   height: 84px;
   z-index: 12;
-  background: linear-gradient(180deg,#0b1e32,#214d78 50%,#0b1e32);
-  box-shadow: inset 0 -2px 0 rgba(255,218,114,.75);
+  background: transparent;
+  box-shadow: none;
 }
 .shared-lore-center .marker {
   position: absolute;
