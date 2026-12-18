@@ -633,8 +633,15 @@ html, body {
 .side .track .markers {
   top: 0;
   bottom: 0;
-  left: 27px;
-  right: 27px;
+}
+/* Equal 35px steps all the way to the shared center 20, including 19 -> 20. */
+.side.left .track .markers {
+  left: 35px;
+  right: 0;
+}
+.side.right .track .markers {
+  left: 0;
+  right: 35px;
 }
 .side .track .marker {
   top: 50%;
@@ -652,14 +659,32 @@ html, body {
   background: transparent;
   box-shadow: none;
 }
+.shared-lore-center .center-win-emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  opacity: .4;
+  filter: brightness(0) saturate(100%) invert(81%) sepia(47%) saturate(583%) hue-rotate(348deg) brightness(103%) contrast(91%);
+  pointer-events: none;
+  z-index: 0;
+}
 .shared-lore-center .marker {
   position: absolute;
   top: 50%;
   left: 50%;
   width: 50px;
   height: 44px;
-  font-size: 25px;
-  font-weight: 800;
+  font-size: 29px;
+  font-weight: 900;
+  z-index: 1;
+}
+.shared-lore-center .marker .lore-number {
+  color: #fff5d1;
+  text-shadow: 0 2px 5px rgba(0,0,0,.95), 0 0 10px rgba(255,210,91,.44);
 }
 .shared-lore-center .marker:not(.current) { color: #e7f0f7; }
 .timer-box {
@@ -804,6 +829,7 @@ html, body {
 
   <!-- Single shared 20: both horizontal lore ladders end here. -->
   <div class="shared-lore-center" id="sharedLoreCenter">
+    <img class="center-win-emblem" src="./Illuminary%20Icon_White.png" alt="" aria-hidden="true">
     <div class="marker" id="sharedTwenty" data-lore="20"><span class="lore-number">20</span></div>
   </div>
 
