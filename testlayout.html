@@ -594,6 +594,47 @@ html, body {
   text-shadow: 0 0 3px rgba(255,255,255,.95), 0 0 9px rgba(175,240,255,.8), 0 0 17px rgba(135,115,255,.42), 0 1px 3px rgba(0,0,0,.9);
 }
 .marker .lore-swirl-canvas { position:absolute; left:50%; top:50%; width:82px; height:82px; transform:translate(-50%,-50%); z-index:1; pointer-events:none; }
+
+/* Horizontal lore race — side-panel appearance and contents remain unchanged.
+   Player 1: 0 (left) -> 20 (center); Player 2: 0 (right) -> 20 (center). */
+.side.right { justify-content: flex-end; }
+.side .track {
+  position: absolute;
+  top: 0;
+  width: 690px;
+  height: 84px;
+  border: none;
+  flex-shrink: 0;
+  background: linear-gradient(180deg,
+    #0b1e32 0%, #164064 24%, #214d78 50%, #123150 76%, #0b1e32 100%);
+  box-shadow: inset 0 0 16px rgba(55,145,210,.19),
+              inset 0 -2px 0 rgba(255,218,114,.75);
+}
+.side.left .track {
+  left: 254px;
+  border: none;
+  border-right: 1px solid rgba(255,218,114,.55);
+}
+.side.right .track {
+  right: 254px;
+  border: none;
+  border-left: 1px solid rgba(255,218,114,.55);
+}
+.side .track .markers {
+  top: 0;
+  bottom: 0;
+  left: 27px;
+  right: 27px;
+}
+.side .track .marker {
+  top: 50%;
+  width: 40px;
+  height: 44px;
+}
+.timer-box {
+  top: auto;
+  bottom: 7px;
+}
 </style>
 </head>
 
@@ -803,8 +844,9 @@ function buildTrack(container) {
     marker.appendChild(number);
     marker.dataset.lore = i;
 
-    marker.style.top =
-      ((20 - i) / 20 * 100) + "%";
+    // Both players race from their outside edge toward 20 in the middle.
+    marker.style.left =
+      (container.id === "leftTrack" ? i / 20 : (20 - i) / 20) * 100 + "%";
 
     container.appendChild(marker);
   }
