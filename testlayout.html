@@ -576,7 +576,7 @@ html, body {
 .marker { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* Crisp cool white numerals on the darker ladder; active lore stays brightest. */
 .marker:not(.current) {
-  color: #e7f0f7;
+  color: #cad8e5;
   text-shadow: 0 1px 3px rgba(0,0,0,.9);
 }
 .marker.current { color:#fff; }
@@ -593,7 +593,7 @@ html, body {
 .marker.current .lore-number {
   text-shadow: 0 0 3px rgba(255,255,255,.95), 0 0 9px rgba(175,240,255,.8), 0 0 17px rgba(135,115,255,.42), 0 1px 3px rgba(0,0,0,.9);
 }
-.marker .lore-swirl-canvas { position:absolute; left:50%; top:50%; width:82px; height:82px; transform:translate(-50%,-50%); z-index:1; pointer-events:none; }
+.marker .lore-swirl-canvas { position:absolute; left:50%; top:50%; width:58px; height:58px; transform:translate(-50%,-50%); z-index:1; pointer-events:none; }
 
 /* Horizontal lore race — side-panel appearance and contents remain unchanged.
    Player 1: 0 (left) -> 20 (center); Player 2: 0 (right) -> 20 (center). */
@@ -607,8 +607,8 @@ html, body {
   width: 1440px;
   height: 84px;
   background: linear-gradient(180deg,
-    #0b1e32 0%, #164064 24%, #214d78 50%, #123150 76%, #0b1e32 100%);
-  box-shadow: inset 0 0 16px rgba(55,145,210,.19),
+    #0b1e32 0%, #123653 24%, #1b4165 50%, #102d49 76%, #0b1e32 100%);
+  box-shadow: inset 0 0 12px rgba(55,145,210,.12),
               inset 0 -2px 0 rgba(255,218,114,.75);
   pointer-events: none;
 }
@@ -659,15 +659,31 @@ html, body {
   background: transparent;
   box-shadow: none;
 }
+.shared-lore-center::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 77px;
+  height: 72px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center,
+    rgba(231,174,55,.37) 0%,
+    rgba(202,135,27,.19) 40%,
+    rgba(212,155,46,.06) 63%,
+    transparent 76%);
+  pointer-events: none;
+}
 .shared-lore-center .center-win-emblem {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 86px;
-  height: 86px;
+  width: 76px;
+  height: 76px;
   object-fit: contain;
   transform: translate(-50%, -50%);
-  opacity: .82;
+  opacity: .68;
   filter: brightness(0) saturate(100%) invert(81%) sepia(47%) saturate(583%) hue-rotate(348deg) brightness(103%) contrast(91%);
   pointer-events: none;
   z-index: 0;
@@ -684,8 +700,10 @@ html, body {
 }
 .shared-lore-center .marker .lore-number {
   color: #ffffff;
-  text-shadow: 0 2px 5px rgba(0,0,0,.98), 0 0 9px rgba(0,0,0,.95), 0 0 12px rgba(255,210,91,.45);
+  text-shadow: 0 2px 5px rgba(0,0,0,.98), 0 0 9px rgba(0,0,0,.95), 0 0 14px rgba(255,210,91,.58);
 }
+/* Keep the center goal clean when a player reaches 20. */
+.shared-lore-center .lore-swirl-canvas { width: 62px; height: 62px; }
 .shared-lore-center .marker:not(.current) { color: #e7f0f7; }
 .timer-box {
   top: auto;
