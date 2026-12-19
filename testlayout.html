@@ -650,6 +650,10 @@ html, body {
   width: 40px;
   height: 44px;
 }
+/* Slightly tighten the glyphs themselves without reducing their height or readability. */
+.side .track .marker.double-digit .lore-number {
+  letter-spacing: -0.7px;
+}
 .shared-lore-center {
   position: absolute;
   left: 960px;
@@ -671,8 +675,8 @@ html, body {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(ellipse at center,
-    rgba(221,163,50,.24) 0%,
-    rgba(202,135,27,.10) 45%,
+    rgba(207,223,239,.16) 0%,
+    rgba(168,198,225,.07) 45%,
     transparent 76%);
   pointer-events: none;
 }
@@ -684,8 +688,9 @@ html, body {
   height: 66px;
   object-fit: contain;
   transform: translate(-50%, -50%);
-  opacity: .43;
-  filter: brightness(0) saturate(100%) invert(81%) sepia(47%) saturate(583%) hue-rotate(348deg) brightness(103%) contrast(91%);
+  opacity: .48;
+  /* Use the original white Illuminary art with a subtle silver tint, not gold. */
+  filter: grayscale(1) brightness(1.2) drop-shadow(0 0 2px rgba(215,231,245,.28));
   pointer-events: none;
   z-index: 0;
 }
@@ -935,9 +940,10 @@ function buildTrack(container) {
     marker.appendChild(number);
     marker.dataset.lore = i;
 
-    // Give two-digit lore values more room while keeping the single digits readable.
-    // Positions cover the same 630px usable track on both sides.
-    const offset = i <= 9 ? i * 30 : 270 + (i - 9) * 36;
+    // Deliberately leave more center-to-center room for 10-19 (two-digit labels).
+    // Mirrored across 630px, with #19 still clear of the shared center 20.
+    const offset = i <= 9 ? i * 27 : 243 + (i - 9) * 38.7;
+    if (i >= 10) marker.classList.add("double-digit");
     marker.style.left =
       (container.id === "leftTrack" ? offset / 630 : 1 - offset / 630) * 100 + "%";
 
