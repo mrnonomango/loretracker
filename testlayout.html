@@ -593,7 +593,7 @@ html, body {
 .marker.current .lore-number {
   text-shadow: 0 0 3px rgba(255,255,255,.95), 0 0 9px rgba(175,240,255,.8), 0 0 17px rgba(135,115,255,.42), 0 1px 3px rgba(0,0,0,.9);
 }
-.marker .lore-swirl-canvas { position:absolute; left:50%; top:50%; width:58px; height:58px; transform:translate(-50%,-50%); z-index:1; pointer-events:none; }
+.marker .lore-swirl-canvas { position:absolute; left:50%; top:50%; width:48px; height:48px; transform:translate(-50%,-50%); z-index:1; pointer-events:none; }
 
 /* Horizontal lore race — side-panel appearance and contents remain unchanged.
    Player 1: 0 (left) -> 20 (center); Player 2: 0 (right) -> 20 (center). */
@@ -675,24 +675,10 @@ html, body {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(ellipse at center,
-    rgba(207,223,239,.16) 0%,
-    rgba(168,198,225,.07) 45%,
+    rgba(242,194,94,.19) 0%,
+    rgba(218,159,49,.07) 45%,
     transparent 76%);
   pointer-events: none;
-}
-.shared-lore-center .center-win-emblem {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 66px;
-  height: 66px;
-  object-fit: contain;
-  transform: translate(-50%, -50%);
-  opacity: .48;
-  /* Use the original white Illuminary art with a subtle silver tint, not gold. */
-  filter: grayscale(1) brightness(1.2) drop-shadow(0 0 2px rgba(215,231,245,.28));
-  pointer-events: none;
-  z-index: 0;
 }
 .shared-lore-center .marker {
   position: absolute;
@@ -863,7 +849,6 @@ html, body {
 
   <!-- Single shared 20: both horizontal lore ladders end here. -->
   <div class="shared-lore-center" id="sharedLoreCenter">
-    <img class="center-win-emblem" src="./Illuminary%20Icon_White.png" alt="" aria-hidden="true">
     <div class="marker" id="sharedTwenty" data-lore="20"><span class="lore-number">20</span></div>
   </div>
 
