@@ -15,7 +15,7 @@
 
 ## Additional Firebase consumers found in repository
 - testlayout.html (OBS read), newloreoverlay.html (OBS read), scenetimer.html (OBS read), interviewoverlay.html (OBS read), interviewmotiontest.html (read), testingloretracker.html (inspect write paths before publishing), testlayout-trail-test.html (inspect), backups/testlayout-original-2026-10-23.html (archived).
-- No code search matches for the same Firebase project in mrnonomango/TCG or mrnonomango/overlayhub; this is not a complete runtime audit.
+- No code search matches for the same Firebase project in mrnonomango/TCG; this is not a complete runtime audit.
 
 ## Current blocking items before deployment
 1. Create a separate Firebase Authentication Email/Password user for the tablet (not the staff account). Never send passwords in chat.
